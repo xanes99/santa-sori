@@ -29,6 +29,8 @@ def plan(cfg, mode, mesh, formations, velocities):
     elif mode == "domain-study":             # 領域依存性
         ds = cfg["domain_study"]
         jobs = [(ds["formation"], ds["velocity_ms"], ds["mesh"], s) for s in [1.0] + ds["scales"]]
+    elif mode == "collect-only":             # 計算はせず、過去の実行結果を集計し直す（ジョブは実行されない）
+        return {"include": [{"formation": "-", "velocity": 0, "mesh": "-", "scale": 1.0, "case_id": "collect-only"}]}
     elif mode == "custom":                   # 隊形・速度を指定
         fms = formations or cfg["formations_to_run"]
         vels = velocities or cfg["flow"]["velocities_ms"]
