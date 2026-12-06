@@ -57,7 +57,7 @@ def n_processor_dirs(cdir: Path) -> int:
 def run_with_progress(cfg, cmd: str, cdir: Path, log: Path, n: int, end_iter: int, start_iter: float, desc: str):
     """foamRun を実行し、ログの "Time = N" を読んで進捗バーを表示する。"""
     if n > 1:
-        cmd = f"mpirun -np {n} {cmd} -parallel"
+      　cmd = f"mpirun --oversubscribe -np {n} {cmd} -parallel"
     full = foam_prefix(cfg) + cmd
     log.parent.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
