@@ -7,6 +7,10 @@
 # 結果: 実行ページ下部の Artifacts から「results-…」をダウンロード（各ケースの軽量データは「case-…」）。
 #
 # 注意: 1ジョブの上限は6時間。fine メッシュは収まらない可能性が高いので、mesh-study はお手元の PC 推奨。
+#
+# collect-only: 計算はせず、過去の実行（source_run_id）の結果を現在の config.json で集計し直す。
+#               source_run_id は過去の実行ページの URL 末尾の数字（…/actions/runs/<この数字>）。
+#               各ケースの結果（case-…）の保存期間 30 日以内に限る。
 
 name: CFD Phase 1
 
@@ -17,7 +21,7 @@ on:
         description: "実行モード（test=REF01/REF02/Case A の 30 m/s・coarse、phase1=全24ケース）"
         type: choice
         default: test
-        options: [test, phase1, mesh-study, domain-study, custom]
+        options: [test, phase1, mesh-study, domain-study, custom, collect-only]
       mesh:
         description: "メッシュ水準（auto: test=coarse, phase1=medium, custom=medium）"
         type: choice
@@ -31,6 +35,10 @@ on:
         description: "custom のみ: 速度 [m/s] を空白区切り（例: 30 60）。空なら全速度"
         type: string
         default: ""
+      source_run_id:
+        description: "collect-only のみ: 集計し直す実行の ID（実行ページ URL の …/actions/runs/ の後の数字）"
+        type: string
+        default: ""
       animate:
         description: "YouTube 用アニメーション（08）も作る（medium・30 m/s の6隊形が揃っている場合）"
         type: boolean
@@ -38,6 +46,7 @@ on:
 
 permissions:
   contents: read
+  actions: read        # collect-only で過去の実行の Artifacts を読むため
 
 concurrency:
   group: cfd-${{ github.ref }}
@@ -59,7 +68,11 @@ jobs:
           MESH: ${{ inputs.mesh }}
           FORMATIONS: ${{ inputs.formations }}
           VELOCITIES: ${{ inputs.velocities }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
         run: |
+          if [ "$MODE" = "collect-only" ] && [ -z "$SOURCE_RUN_ID" ]; then
+            echo "::error::collect-only では source_run_id（集計し直す実行の ID）を入力してください"; exit 1
+          fi
           case "$MESH" in auto) M="";; *) M="$MESH";; esac
           if [ -z "$M" ]; then
             case "$MODE" in test|domain-study) M2=coarse;; *) M2=medium;; esac
@@ -73,6 +86,7 @@ jobs:
   run-case:
     name: ${{ matrix.case_id }}
     needs: plan
+    if: ${{ inputs.mode != 'collect-only' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     strategy:
@@ -139,11 +153,23 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-noto-cjk ffmpeg
 
-      - uses: actions/download-artifact@v4
+      - name: 計算結果の取得（この実行）
+        if: ${{ inputs.mode != 'collect-only' }}
+        uses: actions/download-artifact@v4
         with:
           pattern: case-*
           merge-multiple: true
           path: .
+
+      - name: 計算結果の取得（collect-only：過去の実行から）
+        if: ${{ inputs.mode == 'collect-only' }}
+        uses: actions/download-artifact@v4
+        with:
+          pattern: case-*
+          merge-multiple: true
+          path: .
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
 
       - name: 05 集計
         run: python3 05_collect_results.py
