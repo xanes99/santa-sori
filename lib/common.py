@@ -195,7 +195,7 @@ def check_foam_version(cfg: dict):
 def run_foam(cfg: dict, cmd: str, cwd: Path, log: Path, n_proc: int = 1) -> tuple[int, float]:
     """OpenFOAMコマンドを実行してログに保存する。(終了コード, 経過秒) を返す。"""
     if n_proc > 1:
-        cmd = f"mpirun -np {n_proc} {cmd} -parallel"
+        cmd = f"mpirun --oversubscribe -np {n_proc} {cmd} -parallel"
     full = foam_prefix(cfg) + cmd
     log.parent.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
