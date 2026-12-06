@@ -1,0 +1,169 @@
+# サンタのトナカイ隊形 CFD（Phase 1）を GitHub Actions で実行する。
+#
+# 使い方: リポジトリの「Actions」タブ → 左の「CFD Phase 1」→「Run workflow」で実行モードを選んで開始。
+#         手動で開始したときだけ動く（push では動かない）。開始操作そのものが「計算の承認」に当たる。
+#
+# 流れ: plan（ケース一覧）→ run-case（1ケース1ジョブ、最大20並列）→ collect（集計・グラフ・画像）
+# 結果: 実行ページ下部の Artifacts から「results-…」をダウンロード（各ケースの軽量データは「case-…」）。
+#
+# 注意: 1ジョブの上限は6時間。fine メッシュは収まらない可能性が高いので、mesh-study はお手元の PC 推奨。
+
+name: CFD Phase 1
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "実行モード（test=REF01/REF02/Case A の 30 m/s・coarse、phase1=全24ケース）"
+        type: choice
+        default: test
+        options: [test, phase1, mesh-study, domain-study, custom]
+      mesh:
+        description: "メッシュ水準（auto: test=coarse, phase1=medium, custom=medium）"
+        type: choice
+        default: auto
+        options: [auto, coarse, medium, fine]
+      formations:
+        description: "custom のみ: 隊形名を空白区切り（例: A_traditional E_v_formation）。空なら全隊形"
+        type: string
+        default: ""
+      velocities:
+        description: "custom のみ: 速度 [m/s] を空白区切り（例: 30 60）。空なら全速度"
+        type: string
+        default: ""
+      animate:
+        description: "YouTube 用アニメーション（08）も作る（medium・30 m/s の6隊形が揃っている場合）"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cfd-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: ケース一覧の作成
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      mesh: ${{ steps.plan.outputs.mesh }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        name: 計算ケースの一覧
+        env:
+          MODE: ${{ inputs.mode }}
+          MESH: ${{ inputs.mesh }}
+          FORMATIONS: ${{ inputs.formations }}
+          VELOCITIES: ${{ inputs.velocities }}
+        run: |
+          case "$MESH" in auto) M="";; *) M="$MESH";; esac
+          if [ -z "$M" ]; then
+            case "$MODE" in test|domain-study) M2=coarse;; *) M2=medium;; esac
+          else M2="$M"; fi
+          MATRIX=$(python3 ci/plan_matrix.py --mode "$MODE" --mesh "$M" --formations "$FORMATIONS" --velocities "$VELOCITIES")
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+          echo "mesh=$M2" >> "$GITHUB_OUTPUT"
+          echo "### 計算ケース（$MODE）" >> "$GITHUB_STEP_SUMMARY"
+          echo "$MATRIX" | python3 -c "import json,sys; [print('- ' + j['case_id']) for j in json.load(sys.stdin)['include']]" >> "$GITHUB_STEP_SUMMARY"
+
+  run-case:
+    name: ${{ matrix.case_id }}
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python ライブラリ
+        run: pip install -r requirements.txt
+
+      - name: OpenFOAM 13 のインストール（公式 apt リポジトリ）
+        run: |
+          sudo sh -c "wget -qO - https://dl.openfoam.org/gpg.key > /etc/apt/trusted.gpg.d/openfoam.asc"
+          sudo add-apt-repository -y http://dl.openfoam.org/ubuntu
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends openfoam13
+
+      - name: 計算（形状 → ケース生成 → メッシュ → CFD）
+        shell: bash
+        env:
+          TQDM_MININTERVAL: "60"      # 進捗表示は1分ごと（ログを見やすくする）
+        run: |
+          set +eu
+          source /opt/openfoam13/etc/bashrc
+          set -e
+          echo "OpenFOAM $WM_PROJECT_VERSION / CPU $(nproc) / $(free -g | awk '/Mem:/{print $2}') GB"
+          python3 ci/run_case.py --formation "${{ matrix.formation }}" --velocity "${{ matrix.velocity }}" \
+                                 --mesh "${{ matrix.mesh }}" --scale "${{ matrix.scale }}" --cores "$(nproc)"
+
+      - name: 結果をまとめる（失敗・時間切れでも途中まで保存）
+        if: always()
+        run: python3 ci/pack_case.py --case-id "${{ matrix.case_id }}" --out pack
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: case-${{ matrix.case_id }}
+          path: pack/
+          include-hidden-files: true     # 計算完了の印 .cfd_done を含める
+          retention-days: 30
+          if-no-files-found: warn
+
+  collect:
+    name: 集計・グラフ・流れ場画像
+    needs: [plan, run-case]
+    if: ${{ always() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: ライブラリ・日本語フォント・ffmpeg
+        run: |
+          pip install -r requirements.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk ffmpeg
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: case-*
+          merge-multiple: true
+          path: .
+
+      - name: 05 集計
+        run: python3 05_collect_results.py
+
+      - name: 06 グラフ・07 流れ場画像
+        run: |
+          python3 06_plot_results.py --mesh "${{ needs.plan.outputs.mesh }}"
+          python3 07_visualize_cfd.py --all-velocities --no-paraview
+
+      - name: 08 アニメーション
+        if: ${{ inputs.animate }}
+        run: python3 08_make_animations.py --mesh "${{ needs.plan.outputs.mesh }}"
+
+      - name: 結果の要約を実行ページに表示
+        if: always()
+        run: python3 ci/summary_markdown.py >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-${{ inputs.mode }}-run${{ github.run_number }}
+          path: results/
+          retention-days: 90
