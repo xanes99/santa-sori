@@ -1,0 +1,47 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  | Template: santa_reindeer_cfd_v1
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// 計算領域（全隊形共通）。@@...@@ は 02_generate_cases.py が置換する。
+convertToMeters 1;
+
+vertices
+(
+    (@@X0@@ @@Y0@@ @@Z0@@)
+    (@@X1@@ @@Y0@@ @@Z0@@)
+    (@@X1@@ @@Y1@@ @@Z0@@)
+    (@@X0@@ @@Y1@@ @@Z0@@)
+    (@@X0@@ @@Y0@@ @@Z1@@)
+    (@@X1@@ @@Y0@@ @@Z1@@)
+    (@@X1@@ @@Y1@@ @@Z1@@)
+    (@@X0@@ @@Y1@@ @@Z1@@)
+);
+
+blocks
+(
+    hex (0 1 2 3 4 5 6 7) (@@NX@@ @@NY@@ @@NZ@@) simpleGrading (1 1 1)
+);
+
+// 遠方境界（側面・上下面）は farfield グループにまとめる
+boundary
+(
+    inlet      { type patch; faces ((0 4 7 3)); }
+    outlet     { type patch; faces ((1 2 6 5)); }
+    side_left  { type patch; inGroups (farfield); faces ((0 1 5 4)); }
+    side_right { type patch; inGroups (farfield); faces ((3 7 6 2)); }
+    bottom     { type patch; inGroups (farfield); faces ((0 3 2 1)); }
+    top        { type patch; inGroups (farfield); faces ((4 5 6 7)); }
+);
+
+// ************************************************************************* //

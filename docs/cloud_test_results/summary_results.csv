@@ -1,0 +1,4 @@
+case_id,formation,velocity_ms,velocity_kmh,mach,air_density,mesh_level,cell_count,drag_total_N,drag_reindeer_total_N,drag_sleigh_N,drag_pressure_N,drag_viscous_N,lift_total_N,CdA_m2,drag_power_W,drag_power_kW,drag_reduction_pct,convergence_status,calculation_time_sec
+A_traditional_coarse_U030,A_traditional,30,108,0.0881595,1.225,coarse,252838,765.431,91.5946,673.837,729.729,35.7022,-1.00008,1.38854,22962.9,22.9629,5.88897,converged,1262.7
+REF01_coarse_U030,REF01,30,108,0.0881595,1.225,coarse,156243,15.5961,15.5961,0,9.84699,5.74913,0.106609,0.0282923,467.884,0.467884,,converged,421.4
+REF02_coarse_U030,REF02,30,108,0.0881595,1.225,coarse,198791,688.559,0,688.559,688.951,-0.391605,-1.82914,1.24909,20656.8,20.6568,,converged,546.8

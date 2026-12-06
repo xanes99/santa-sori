@@ -1,0 +1,251 @@
+{
+  "_説明": "サンタクロースのトナカイ隊形最適化 CFDプロジェクト Ver.1.00 の設定ファイル。単位はSI（m, kg, s, K, Pa）。座標系: +X=空気の流れ（抗力の正方向）, +Y=左右, +Z=上（揚力の正方向）。キー名が _ で始まる項目は説明用で、プログラムは読みません。",
+
+  "openfoam": {
+    "_説明": "OpenFOAM Foundation v13 を想定。WM_PROJECT_VERSION が未設定のときだけ bashrc を source します。",
+    "expected_version": "13",
+    "bashrc": "/opt/openfoam13/etc/bashrc"
+  },
+
+  "reindeer": {
+    "_説明": "トナカイ（回転楕円体）。a,b,c は半軸長 [m]。全長=2a, 全幅=2b, 全高=2c。",
+    "a": 1.0,
+    "b": 0.3,
+    "c": 0.3,
+    "mass_kg": 150.0,
+    "count": 8,
+    "_説明_STL分割数": "stl_n_axial=軸方向の分割数（偶数）、stl_n_circ=周方向の分割数（4の倍数）。増やすと形状が滑らかになりSTLが大きくなる。",
+    "stl_n_axial": 80,
+    "stl_n_circ": 64
+  },
+
+  "sleigh": {
+    "_説明": "ソリ（直方体）。中心は Y=0, Z=0。",
+    "length": 3.0,
+    "width": 1.5,
+    "height": 1.0,
+    "mass_kg": 800.0,
+    "y_center": 0.0,
+    "z_center": 0.0
+  },
+
+  "layout": {
+    "_説明": "前後間隔 dx、左右間隔 dy、最後尾トナカイ後端〜ソリ前端の距離。X_sleigh = xmax + a + gap + length/2 = xmax + 5.5",
+    "dx": 3.0,
+    "dy": 1.5,
+    "gap_reindeer_tail_to_sleigh_front": 3.0
+  },
+
+  "formations_to_run": ["REF01", "REF02", "A_traditional", "B_single_file", "C_side_by_side", "D_four_by_two", "E_v_formation", "F_staggered"],
+
+  "formations": {
+    "A_traditional": {
+      "label": "Case A 従来型（2頭×4列）", "short": "A 従来型",
+      "positions": [[0, -0.75], [0, 0.75], [3, -0.75], [3, 0.75], [6, -0.75], [6, 0.75], [9, -0.75], [9, 0.75]]
+    },
+    "B_single_file": {
+      "label": "Case B 縦一列", "short": "B 縦一列",
+      "positions": [[0, 0], [3, 0], [6, 0], [9, 0], [12, 0], [15, 0], [18, 0], [21, 0]]
+    },
+    "C_side_by_side": {
+      "label": "Case C 横一列", "short": "C 横一列",
+      "positions": [[0, -5.25], [0, -3.75], [0, -2.25], [0, -0.75], [0, 0.75], [0, 2.25], [0, 3.75], [0, 5.25]]
+    },
+    "D_four_by_two": {
+      "label": "Case D 4頭×2列", "short": "D 4×2",
+      "positions": [[0, -2.25], [0, -0.75], [0, 0.75], [0, 2.25], [3, -2.25], [3, -0.75], [3, 0.75], [3, 2.25]]
+    },
+    "E_v_formation": {
+      "label": "Case E V字", "short": "E V字",
+      "positions": [[0, -0.75], [0, 0.75], [3, -2.25], [3, 2.25], [6, -3.75], [6, 3.75], [9, -5.25], [9, 5.25]]
+    },
+    "F_staggered": {
+      "label": "Case F 千鳥", "short": "F 千鳥",
+      "positions": [[0, -0.75], [3, -0.75], [6, -0.75], [9, -0.75], [1.5, 0.75], [4.5, 0.75], [7.5, 0.75], [10.5, 0.75]]
+    },
+    "REF01": {
+      "label": "REF01 トナカイ1頭のみ", "short": "REF01 1頭",
+      "positions": [[0, 0]], "include_sleigh": false
+    },
+    "REF02": {
+      "label": "REF02 ソリのみ", "short": "REF02 ソリ",
+      "positions": [], "include_sleigh": true, "sleigh_x": 0.0
+    }
+  },
+
+  "air": {
+    "_説明": "大気条件。密度は非圧縮計算の力の換算（p/rho → Pa）に使用。圧力・温度は Mach 数の計算と Phase 2 用。",
+    "density": 1.225,
+    "kinematic_viscosity": 1.48e-5,
+    "temperature_K": 288.15,
+    "pressure_Pa": 101325.0,
+    "gamma": 1.4,
+    "R_specific": 287.05
+  },
+
+  "flow": {
+    "_説明": "Phase 1（非圧縮・定常RANS k-omega SST）の計算速度と流入乱流条件。",
+    "velocities_ms": [10.0, 30.0, 60.0],
+    "turbulence_intensity": 0.01,
+    "turbulence_length_scale_m": 0.1,
+    "C_mu": 0.09
+  },
+
+  "phase2": {
+    "_説明": "圧縮性解析（未実装・自動実行しない）。Phase 1 の結果報告後、ユーザー承認を得てから着手。",
+    "enabled": false,
+    "mach_numbers": [0.3, 0.5, 0.8, 1.0, 1.2, 2.0, 3.0, 5.0]
+  },
+
+  "domain": {
+    "_説明": "全隊形共通の計算領域 [m]。farfield_bc: 側面・上下面の遠方境界 'freestream'（freestreamVelocity/freestreamPressure）または 'slip'。",
+    "x": [-20.0, 100.0],
+    "y": [-20.0, 20.0],
+    "z": [-15.0, 15.0],
+    "farfield_bc": "freestream",
+    "min_upstream_clearance": 10.0,
+    "min_downstream_clearance": 40.0,
+    "min_lateral_clearance": 10.0
+  },
+
+  "domain_study": {
+    "_説明": "領域依存性確認。代表ケースを計算領域を拡大して再計算し、抗力の差を比較。",
+    "formation": "A_traditional",
+    "velocity_ms": 30.0,
+    "mesh": "coarse",
+    "scales": [1.5]
+  },
+
+  "mesh": {
+    "_説明": "基本セル寸法 base_cell。細分化レベル n のセル寸法 = base_cell / 2^n（L2=0.25, L3=0.125, L4=0.0625, L5=0.03125 m）。surface_* は [最小, 最大] レベル。楕円体は曲率が小さく最大レベルが適用されにくいため、最小=最大として表面全体を同じ寸法にしている。",
+    "base_cell": 1.0,
+    "parallel": true,
+    "levels": {
+      "coarse": {
+        "_説明": "動作確認用（表面 0.0625 m）",
+        "surface_reindeer": [4, 4], "surface_sleigh": [4, 4], "feature_level": 5,
+        "near_body_distance": 0.3, "near_body_level": 3, "seed_level": 3,
+        "formation_box_level": 2, "wake_box_level": 1,
+        "n_cells_between_levels": 2, "add_layers": true, "n_layers": 2,
+        "max_global_cells": 3000000
+      },
+      "medium": {
+        "_説明": "本計算用（表面 0.03125 m、隊形内部 0.125 m、後流 0.25 m）",
+        "surface_reindeer": [5, 5], "surface_sleigh": [5, 5], "feature_level": 6,
+        "near_body_distance": 0.3, "near_body_level": 4, "seed_level": 3,
+        "formation_box_level": 3, "wake_box_level": 2,
+        "n_cells_between_levels": 3, "add_layers": true, "n_layers": 3,
+        "max_global_cells": 6000000
+      },
+      "fine": {
+        "_説明": "メッシュ依存性確認用（表面 0.015625 m）",
+        "surface_reindeer": [6, 6], "surface_sleigh": [6, 6], "feature_level": 6,
+        "near_body_distance": 0.3, "near_body_level": 5, "seed_level": 3,
+        "formation_box_level": 3, "wake_box_level": 3,
+        "n_cells_between_levels": 3, "add_layers": true, "n_layers": 3,
+        "max_global_cells": 12000000
+      }
+    },
+    "formation_box_margin": {"front": 2.0, "rear": 3.0, "side": 1.0, "vertical": 1.0},
+    "wake_box": {"length_behind_sleigh": 20.0, "side": 2.0, "vertical": 1.5},
+    "layers": {
+      "_説明": "壁関数（nutUSpaldingWallFunction）前提の境界層。厚さは表面セル寸法に対する相対値。目標 y+ ≈ 30〜300。",
+      "first_layer_thickness_rel": 0.1,
+      "expansion_ratio": 1.2,
+      "min_thickness_rel": 0.02
+    },
+    "_説明_background_offset": "背景メッシュ（blockMesh）を形状に対してわずかにずらす量 [m]。楕円体の頂点やソリの面がセル境界と完全に一致すると snappyHexMesh の交差判定が退化して表面が認識されないため（実際に交差0件となった）。領域 120 m に対し 2 cm 程度で影響は無視できる。",
+    "background_offset": [0.0137, 0.0213, 0.0179],
+    "_説明_seed_axis": "各トナカイの長軸上に置く補助特徴線（OBJ）。snappyHexMesh は「特徴線→表面→領域」の順に細分化し、表面の検出はセル中心どうしを結ぶ線分で行う。基本セル 1.0 m ではセル中心（±0.5 m）が高さ 0.6 m のトナカイをまたがず表面が検出されないため、先に長軸付近を seed_level まで細分化して検出できるようにする。補助線は物体内部にあり、計算結果には影響しない。",
+    "seed_axis_fraction": 0.8,
+    "inside_point": [-15.37, 12.43, 9.71],
+    "check": {
+      "_説明": "これを超えると重大なメッシュ不良として CFD を開始しない。",
+      "abort_max_non_ortho": 80.0,
+      "abort_max_skewness": 8.0
+    }
+  },
+
+  "run": {
+    "_説明": "n_cores: 並列数（論理CPU数を超える指定は自動で制限）。max_iterations: 定常計算の最大反復回数（収束判定の500反復窓を含むよう十分に大きく）。",
+    "n_cores": 4,
+    "potential_init": true,
+    "max_iterations": {"coarse": 1500, "medium": 3000, "fine": 4000},
+    "write_interval": 500,
+    "purge_write": 2,
+    "on_error": "stop",
+    "test_cases": [["REF01", 30.0], ["REF02", 30.0], ["A_traditional", 30.0]]
+  },
+
+  "convergence": {
+    "_説明": "15章の収束判定。最後の window_iterations 反復の抗力について、相対標準偏差と前後半平均差を判定。残差は最終値、連続の式は sum local の最終値。",
+    "window_iterations": 500,
+    "max_rel_std": 0.01,
+    "max_half_mean_diff": 0.01,
+    "residual_limits": {"p": 1e-3, "Ux": 1e-4, "Uy": 1e-3, "Uz": 1e-3, "k": 1e-4, "omega": 1e-4},
+    "max_continuity_sum_local": 1e-5,
+    "oscillation_rel_amplitude": 0.02
+  },
+
+  "forces": {
+    "_説明": "Cd は全隊形共通の基準面積 Aref で定義（Aref=1.0 m² のとき Cd の数値は CdA[m²] と一致）。",
+    "Aref_m2": 1.0,
+    "lRef_m": 2.0,
+    "CofR": [0.0, 0.0, 0.0]
+  },
+
+  "mesh_study": {
+    "_説明": "20章 メッシュ依存性確認の代表ケースと目標（medium と fine の抗力差）。",
+    "formations": ["REF01", "A_traditional"],
+    "velocity_ms": 30.0,
+    "levels": ["coarse", "medium", "fine"],
+    "target_medium_fine_diff": 0.03
+  },
+
+  "sampling": {
+    "_説明": "流れ場画像用の断面（OpenFOAM の surfaces 関数オブジェクトで raw 形式に書き出し）。wake_sweep は後流断面アニメーション用（任意）。",
+    "planes_z": [0.0],
+    "planes_y": [0.0, 0.75],
+    "wake_sweep": {
+      "enabled": true,
+      "formations": ["A_traditional", "B_single_file", "C_side_by_side", "D_four_by_two", "E_v_formation", "F_staggered"],
+      "velocities_ms": [30.0],
+      "dx": 0.5,
+      "x_start_offset": -2.0,
+      "x_end_offset_behind_sleigh": 15.0
+    }
+  },
+
+  "graphs": {
+    "_説明": "グラフ出力設定。PNG は width_px×height_px（YouTube 用 1920×1080）。save_svg=true で SVG も保存。隊形の色は全グラフ共通。",
+    "width_px": 1920,
+    "height_px": 1080,
+    "dpi": 160,
+    "save_svg": true,
+    "colors": {
+      "A_traditional": "#1f77b4",
+      "B_single_file": "#d62728",
+      "C_side_by_side": "#2ca02c",
+      "D_four_by_two": "#ff7f0e",
+      "E_v_formation": "#9467bd",
+      "F_staggered": "#8c564b",
+      "REF01": "#7f7f7f",
+      "REF02": "#444444"
+    },
+    "reindeer_color": "#8B5A2B",
+    "sleigh_color": "#C62828",
+    "flow_image_velocity_ms": 30.0,
+    "umag_range": [0.0, 1.3],
+    "cp_range": [-1.0, 1.0],
+    "vorticity_range": [-20.0, 20.0]
+  },
+
+  "animation": {
+    "_説明": "任意の YouTube 用アニメーション（08_make_animations.py）。",
+    "width_px": 1920,
+    "height_px": 1080,
+    "fps": 30,
+    "velocity_ms": 30.0,
+    "seconds_per_formation": 4.0
+  }
+}

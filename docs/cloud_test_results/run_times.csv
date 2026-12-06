@@ -1,0 +1,4 @@
+case_id,formation,mesh,U,cells,cores,iterations,elapsed_s,finished
+REF01_coarse_U030,REF01,coarse,30.0,156243,2,1500.0,421.4,2026-12-06 16:27:04
+A_traditional_coarse_U030,A_traditional,coarse,30.0,252838,2,1500.0,1262.7,2026-12-06 16:49:31
+REF02_coarse_U030,REF02,coarse,30.0,198791,2,1500.0,546.8,2026-12-06 16:58:38

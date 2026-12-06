@@ -1,0 +1,12 @@
+case_id,formation,velocity_ms,object_name,center_x,center_y,center_z,drag_N,lift_N,pressure_drag_N,viscous_drag_N
+A_traditional_coarse_U030,A_traditional,30,reindeer_01,0,-0.75,0,12.8144,-0.07796,7.08413,5.73029
+A_traditional_coarse_U030,A_traditional,30,reindeer_02,0,0.75,0,12.7853,-0.118325,7.06574,5.71955
+A_traditional_coarse_U030,A_traditional,30,reindeer_03,3,-0.75,0,11.9292,0.237912,7.47659,4.4526
+A_traditional_coarse_U030,A_traditional,30,reindeer_04,3,0.75,0,11.9108,0.173061,7.46133,4.44948
+A_traditional_coarse_U030,A_traditional,30,reindeer_05,6,-0.75,0,10.9132,0.423227,6.7897,4.12354
+A_traditional_coarse_U030,A_traditional,30,reindeer_06,6,0.75,0,10.95,0.311633,6.81867,4.1313
+A_traditional_coarse_U030,A_traditional,30,reindeer_07,9,-0.75,0,9.97973,0.888293,6.01302,3.96671
+A_traditional_coarse_U030,A_traditional,30,reindeer_08,9,0.75,0,10.3119,0.436164,6.30506,4.00687
+A_traditional_coarse_U030,A_traditional,30,sleigh,14.5,0,0,673.837,-3.27409,674.715,-0.878113
+REF01_coarse_U030,REF01,30,reindeer_01,0,0,0,15.5961,0.106609,9.84699,5.74913
+REF02_coarse_U030,REF02,30,sleigh,0,0,0,688.559,-1.82914,688.951,-0.391605

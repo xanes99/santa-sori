@@ -1,0 +1,12 @@
+case_id,patch,yplus_min,yplus_max,yplus_average
+A_traditional_coarse_U030,reindeer_01,25.19,1048,260.1
+A_traditional_coarse_U030,reindeer_02,23.69,1039,259.8
+A_traditional_coarse_U030,reindeer_03,36.46,796.9,228.7
+A_traditional_coarse_U030,reindeer_04,35.06,789.5,228.5
+A_traditional_coarse_U030,reindeer_05,32.84,740.6,219.9
+A_traditional_coarse_U030,reindeer_06,33.65,739.6,219.9
+A_traditional_coarse_U030,reindeer_07,24.59,716.8,215.6
+A_traditional_coarse_U030,reindeer_08,28.84,726.5,216.8
+A_traditional_coarse_U030,sleigh,4.12,199.1,66.55
+REF01_coarse_U030,reindeer_01,23.91,1046,260.8
+REF02_coarse_U030,sleigh,3.957,202.2,69.42

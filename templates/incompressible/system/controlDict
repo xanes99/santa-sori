@@ -1,0 +1,36 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  | Template: santa_reindeer_cfd_v1
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// v13: ソルバーモジュールを指定し foamRun で実行。system/functions は自動で読み込まれる
+solver          incompressibleFluid;
+
+// 途中再開のため常に latestTime から開始（新規ケースでは 0）
+startFrom       latestTime;
+startTime       0;
+stopAt          endTime;
+endTime         @@END_ITER@@;
+deltaT          1;
+
+writeControl    timeStep;
+writeInterval   @@WRITE_INTERVAL@@;
+purgeWrite      @@PURGE@@;
+writeFormat     binary;
+writePrecision  8;
+writeCompression off;
+timeFormat      general;
+timePrecision   8;
+runTimeModifiable true;
+
+// ************************************************************************* //

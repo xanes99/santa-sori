@@ -1,0 +1,15 @@
+#!/bin/bash
+# テスト計算（仕様書25章 Step 1〜10）を一括実行する。
+#   ./Allrun            → 環境確認 → 形状生成 → REF01/REF02/Case A（30 m/s, coarse）の計算 → 集計・グラフ
+#   ./Allrun --cores 2  → 並列数を指定
+# 全ケースの本計算は、テスト結果を確認・承認した後に
+#   python3 run_all.py --mode phase1 --mesh medium --approve
+cd "${0%/*}" || exit 1
+if [ -z "$WM_PROJECT_VERSION" ]; then
+    BASHRC=$(python3 -c "import json;print(json.load(open('config.json'))['openfoam']['bashrc'])")
+    [ -f "$BASHRC" ] && source "$BASHRC" || { echo "[ERROR] OpenFOAM 環境がありません: source /opt/openfoam13/etc/bashrc"; exit 1; }
+fi
+bash check_environment.sh || exit 1
+python3 run_all.py --mode geometry || exit 1
+python3 run_all.py --mode test "$@" || exit 1
+python3 07_visualize_cfd.py --no-paraview

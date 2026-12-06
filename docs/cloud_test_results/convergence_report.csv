@@ -1,0 +1,4 @@
+window_iterations,n_iterations,drag_window_mean_N,drag_rel_std,drag_half_mean_diff,drag_rel_amplitude,residual_p,residual_Ux,residual_Uy,residual_Uz,residual_k,residual_omega,continuity_sum_local,status,reasons,D_total_check_N,case_id,convergence_status
+500,1500,765.431,3.23559e-06,4.04591e-07,1.88201e-05,1.26524e-06,6.52647e-07,3.20315e-05,4.26616e-05,6.37855e-08,5.55995e-08,9.47501e-08,converged,,765.431,A_traditional_coarse_U030,converged
+500,1500,15.5961,0.000407208,0,0.000814417,7.12335e-06,2.3091e-05,0.000246637,0.000280718,4.4562e-07,2.0037e-07,8.75276e-09,converged,,15.5961,REF01_coarse_U030,converged
+500,1500,688.559,2.95018e-05,3.45236e-06,0.000154581,8.30029e-07,4.95623e-07,4.07943e-05,3.09544e-05,1.11008e-07,5.74059e-08,6.10889e-08,converged,,688.559,REF02_coarse_U030,converged

@@ -1,0 +1,2 @@
+case_id,formation,velocity_ms,mesh_level,drag_total_N,D_reference_N,R_pct,D_traditional_N,R_traditional_pct
+A_traditional_coarse_U030,A_traditional,30,coarse,765.431,813.328,5.88897,765.431,0

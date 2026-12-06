@@ -1,0 +1,112 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  | Template: santa_reindeer_cfd_v1
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      snappyHexMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// v13: geometry は "type triSurface; file ...;"、メッシュは既定で上書き（旧 -overwrite）、insidePoint を使用
+castellatedMesh true;
+snap            true;
+addLayers       @@ADD_LAYERS@@;
+
+geometry
+{
+@@GEOMETRY@@
+};
+
+castellatedMeshControls
+{
+    maxLocalCells       1000000;
+    maxGlobalCells      @@MAX_GLOBAL_CELLS@@;
+    minRefinementCells  10;
+    maxLoadUnbalance    0.10;
+    nCellsBetweenLevels @@N_BETWEEN@@;
+
+    // ソリの角部（surfaceFeatures で抽出した稜線）
+    features
+    (
+@@FEATURES@@
+    );
+
+    // 楕円体・直方体の表面。各物体は独立した wall パッチ（bodies グループ）
+    refinementSurfaces
+    {
+@@REFINEMENT_SURFACES@@
+    }
+
+    resolveFeatureAngle 30;
+
+    // 物体近傍（トナカイ間の隙間を含む）・隊形内部・後流の細分化（隊形ごとに自動生成）
+    refinementRegions
+    {
+@@REFINEMENT_REGIONS@@
+    }
+
+    insidePoint @@INSIDE_POINT@@;
+    allowFreeStandingZoneFaces true;
+}
+
+snapControls
+{
+    nSmoothPatch        3;
+    tolerance           2.0;
+    nSolveIter          50;
+    nRelaxIter          5;
+    nFeatureSnapIter    10;
+    implicitFeatureSnap false;
+    explicitFeatureSnap true;
+    multiRegionFeatureSnap false;
+}
+
+addLayersControls
+{
+    // 壁関数前提。厚さは表面セル寸法に対する相対値
+    relativeSizes       true;
+    layers
+    {
+        "(reindeer_.*|sleigh)"
+        {
+            nSurfaceLayers @@N_LAYERS@@;
+        }
+    }
+    firstLayerThickness @@FIRST_LAYER@@;
+    expansionRatio      @@EXPANSION@@;
+    minThickness        @@MIN_THICKNESS@@;
+    nGrow               0;
+    featureAngle        130;
+    slipFeatureAngle    30;
+    nRelaxIter          5;
+    nSmoothSurfaceNormals 1;
+    nSmoothNormals      3;
+    nSmoothThickness    10;
+    maxFaceThicknessRatio 0.5;
+    maxThicknessToMedialRatio 0.3;
+    minMedianAxisAngle  90;
+    nBufferCellsNoExtrude 0;
+    nLayerIter          50;
+}
+
+meshQualityControls
+{
+    #include "meshQualityDict"
+}
+
+writeFlags
+(
+    scalarLevels
+    layerSets
+    layerFields
+);
+
+mergeTolerance 1e-6;
+
+// ************************************************************************* //

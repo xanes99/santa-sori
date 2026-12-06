@@ -1,0 +1,43 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  | Template: santa_reindeer_cfd_v1
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      omega;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// 流入値: k = 1.5 (U I)^2, omega = sqrt(k) / (Cmu^0.25 L)  （I=乱流強度, L=乱流長さスケール）
+dimensions      [0 0 -1 0 0 0 0];
+
+internalField   uniform @@OMEGA@@;
+
+boundaryField
+{
+    inlet
+    {
+        type            fixedValue;
+        value           uniform @@OMEGA@@;
+    }
+    outlet
+    {
+        type            inletOutlet;
+        inletValue      uniform @@OMEGA@@;
+        value           uniform @@OMEGA@@;
+    }
+@@FARFIELD_OMEGA@@
+    bodies
+    {
+        type            omegaWallFunction;
+        value           uniform @@OMEGA@@;
+    }
+}
+
+// ************************************************************************* //

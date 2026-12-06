@@ -1,0 +1,7 @@
+formation,velocity_ms,drag_total_N,CdA_m2,air_density,total_mass_kg,convergence_status,data_type,mesh_level
+A_traditional,0,0,,1.225,2000,n/a,physical_boundary_condition,coarse
+A_traditional,30,765.431,1.38854,1.225,2000,converged,CFD,coarse
+REF01,0,0,,1.225,2000,n/a,physical_boundary_condition,coarse
+REF01,30,15.5961,0.0282923,1.225,2000,converged,CFD,coarse
+REF02,0,0,,1.225,2000,n/a,physical_boundary_condition,coarse
+REF02,30,688.559,1.24909,1.225,2000,converged,CFD,coarse

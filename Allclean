@@ -1,0 +1,37 @@
+#!/bin/bash
+# 計算で生成したファイルを削除する。削除対象を表示し、確認してから削除する。
+# 既定では計算ケース（cases/phase1/）とメッシュだけが対象。
+# 形状ファイル（geometry/）と集計結果（results/）は、オプションで明示した場合のみ対象にする。
+#
+#   ./Allclean                 cases/phase1/ の計算ケースとメッシュ
+#   ./Allclean --results       上記 + results/（CSV・グラフ・画像）
+#   ./Allclean --geometry      上記 + geometry/（STL）
+#   ./Allclean --processor     各ケースの processor* と _grid_cache だけ（結果は残す）
+#   ./Allclean ... --yes       確認なしで削除（自動実行用）
+cd "${0%/*}" || exit 1
+TARGETS=(); YES=0; MODE=cases
+for a in "$@"; do
+  case $a in
+    --results) INC_RESULTS=1;;
+    --geometry) INC_GEOM=1;;
+    --processor) MODE=processor;;
+    --yes) YES=1;;
+    *) echo "不明なオプション: $a"; exit 1;;
+  esac
+done
+if [ $MODE = processor ]; then
+  while IFS= read -r d; do TARGETS+=("$d"); done < <(find cases/phase1 -maxdepth 2 \( -name 'processor*' -o -name '_grid_cache' \) 2>/dev/null)
+else
+  [ -d cases/phase1 ] && TARGETS+=("cases/phase1")
+  [ -n "$INC_RESULTS" ] && [ -d results ] && TARGETS+=("results")
+  [ -n "$INC_GEOM" ] && [ -d geometry ] && TARGETS+=("geometry")
+fi
+if [ ${#TARGETS[@]} -eq 0 ]; then echo "削除対象はありません。"; exit 0; fi
+echo "次のファイル・フォルダを削除します:"
+for t in "${TARGETS[@]}"; do echo "  - $t  ($(du -sh "$t" 2>/dev/null | cut -f1))"; done
+echo "（geometry/ と results/ は --geometry / --results を付けた場合のみ対象。config.json・プログラム・templates/ は削除しません）"
+if [ $YES -ne 1 ]; then
+  read -r -p "本当に削除しますか？ [y/N] " ans
+  [[ "$ans" =~ ^[yY]$ ]] || { echo "中止しました。"; exit 0; }
+fi
+rm -rf "${TARGETS[@]}" && echo "削除しました。"
